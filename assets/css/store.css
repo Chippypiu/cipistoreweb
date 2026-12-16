@@ -409,9 +409,9 @@ footer .footer-tagline{font-size:12px;color:var(--muted);margin-top:2px}
    sehingga foto mengecil di tengah kotak dan ada ruang kosong. Perbaikan: kotak mengikuti tinggi foto; foto memenuhi lebar kartu (16:9);
    label (Terlaris!/Available) tetap di jalur tipis di atas foto. Ikon .svg dan emoji tetap di tengah kotak seperti sebelumnya. */
 .thumb{display:block;height:auto;min-height:0px;padding-top:0px}
-.thumb .ic{display:grid;place-items:center;width:100%;height:auto;min-height:84px}
+.thumb .ic{display:grid;place-items:center;width:100%;height:auto;min-height:0px}
 .thumb .ic img:not([src$=".svg"]){position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;padding:0;object-fit:cover;border-radius:0 0 18px 18px}
-@media(max-width:600px){.thumb{min-height:102px}.thumb .ic{min-height:68px}}
+@media(max-width:600px){.thumb{min-height:0px}.thumb .ic{min-height:68px}}
 /* gambar kecil di jendela detail produk */
 .mhead .thumb{display:grid;height:68px;min-height:0;padding:0}
 .mhead .thumb .ic{height:100%;min-height:0}
