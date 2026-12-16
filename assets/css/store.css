@@ -404,14 +404,15 @@ footer .footer-tagline{font-size:12px;color:var(--muted);margin-top:2px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* v8.2 — PERBAIKAN foto produk di katalog.
-   Masalah: kotak foto tingginya tetap (118px, di HP 96px) sedangkan foto produk berbentuk 16:9 (lebar), ditambah padding 30px di atas
-   (v8.1) — akibatnya foto mengecil di tengah kotak dan ada ruang kosong. Perbaikan: kotak mengikuti tinggi foto; foto memenuhi lebar kartu
-   dengan rasio 16:9; label (Terlaris!/Available) tetap di jalur tipis di atas foto. Ikon bawaan .svg tidak berubah. */
-.thumb:has(.ic img:not([src$=".svg"])){display:block;height:auto;padding-top:34px}
-.thumb:has(.ic img:not([src$=".svg"])) .ic{display:block;width:100%;height:auto}
+/* v8.2 — PERBAIKAN foto produk di katalog (tanpa :has(), jalan di semua browser HP).
+   Masalah: kotak foto tingginya tetap (118px, di HP 96px) padahal foto produk berbentuk lebar 16:9, ditambah padding 30px di atas (v8.1),
+   sehingga foto mengecil di tengah kotak dan ada ruang kosong. Perbaikan: kotak mengikuti tinggi foto; foto memenuhi lebar kartu (16:9);
+   label (Terlaris!/Available) tetap di jalur tipis di atas foto. Ikon .svg dan emoji tetap di tengah kotak seperti sebelumnya. */
+.thumb{display:block;height:auto;min-height:118px;padding-top:34px}
+.thumb .ic{display:grid;place-items:center;width:100%;height:auto;min-height:84px}
 .thumb .ic img:not([src$=".svg"]){position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;padding:0;object-fit:cover;border-radius:0 0 18px 18px}
-/* gambar kecil di jendela detail produk: tetap seperti sebelumnya */
-.mhead .thumb:has(.ic img:not([src$=".svg"])){display:grid;height:68px;padding:0}
-.mhead .thumb:has(.ic img:not([src$=".svg"])) .ic{display:grid;height:100%}
+@media(max-width:600px){.thumb{min-height:102px}.thumb .ic{min-height:68px}}
+/* gambar kecil di jendela detail produk */
+.mhead .thumb{display:grid;height:68px;min-height:0;padding:0}
+.mhead .thumb .ic{height:100%;min-height:0}
 .mhead .thumb .ic img:not([src$=".svg"]){position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;padding:4px;border-radius:0}
