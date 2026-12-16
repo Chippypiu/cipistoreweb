@@ -1,0 +1,69 @@
+:root{--navy:#263869;--navy2:#3A4D84;--sky:#D3E6FA;--sky2:#E7F2FF;--sky3:#F2F8FF;--pink:#5BB2FF;--pink2:#DCEEFF;--muted:#54648F;--ok:#2f8a5a;--okbg:#e6f7ee;--bad:#B3365A;--badbg:#FFE8EE;--wait:#7A5410;--waitbg:#FFF4CC;
+--head:"Fredoka","Nunito","Trebuchet MS",ui-rounded,system-ui,sans-serif;--body:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:var(--body);font-size:15px;line-height:1.5;color:#263869;background-color:#F2F8FF}
+h1,h2,h3{font-family:var(--head);color:var(--navy);margin:0;line-height:1.15}
+button{font:inherit;color:inherit}
+.wrap{width:min(560px,calc(100% - 24px));margin:auto;padding:14px 0 50px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-family:var(--head);font-weight:700;font-size:21px;color:var(--navy)}
+.top img{width:40px;height:40px;border-radius:50%;border:2px solid var(--navy);background:#fff;object-fit:cover;object-position:center 20%}
+.top small{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:700;margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:#5BB2FF;color:#263869;border-radius:999px;padding:11px 18px;font-weight:800;font-size:14px;cursor:pointer;min-height:44px;box-shadow:0 3px 0 #3A93E0;text-decoration:none}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #3A93E0}
+.btn.ghost{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 2px #A9D4FB,0 3px 0 #D3E6FA}.btn.pink{background:#5BB2FF;color:var(--navy)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.row .btn{flex:1;min-width:140px}
+/* NOTA */
+.nota{background:#fffdf5;border:2px solid var(--navy);border-radius:8px 24px 8px 24px;padding:24px 18px 18px;box-shadow:5px 5px 0 var(--pink);position:relative;overflow:hidden}
+.nota:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(45deg,var(--pink) 0 10px,#fff 10px 20px)}
+.nhead{display:flex;align-items:center;gap:12px;margin-top:4px}
+.nhead img{width:74px;flex:none}
+.nhead h1{font-size:25px}.nhead p{margin:2px 0 0;color:var(--muted);font-weight:800;font-size:12.5px}
+.invno{display:inline-block;margin-top:10px;background:var(--pink2);border-radius:999px;padding:4px 14px;font-family:var(--head);font-weight:600;color:var(--navy);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:800;border:2px solid transparent}
+.chip.ok{background:var(--okbg);color:var(--ok);border-color:#a9dcc0}.chip.wait{background:var(--waitbg);color:var(--wait);border-color:#f0d58c}
+.chip.info{background:#e8f0ff;color:var(--navy2);border-color:#b9ccf5}.chip.done{background:#e8f0ff;color:var(--navy2);border-color:#b9ccf5}.chip.bad{background:var(--badbg);color:var(--bad);border-color:#f2a6bb}
+.stamp{position:absolute;right:14px;top:118px;border:4px solid var(--ok);color:var(--ok);font-family:var(--head);font-weight:700;font-size:24px;padding:2px 14px;border-radius:12px;transform:rotate(-12deg);opacity:.72;letter-spacing:2px;pointer-events:none}
+.stamp.done{border-color:var(--navy2);color:var(--navy2)}.stamp.bad{border-color:var(--bad);color:var(--bad)}
+.sec{font-family:var(--head);font-weight:600;color:var(--navy);margin:18px 0 8px;font-size:15px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv div{background:var(--pink2);border-radius:14px;padding:8px 12px}
+.kv small{display:block;color:var(--muted);font-weight:800;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px}
+.kv b{font-size:13.5px;word-break:break-word}
+.kv .full{grid-column:1/-1}
+.item{display:flex;justify-content:space-between;gap:12px;background:#fff;border:2px dashed var(--sky);border-radius:16px;padding:12px 14px}
+.item b{display:block}.item small{color:var(--muted);font-weight:700}
+.sum{margin-top:10px;font-size:14px}
+.sum div{display:flex;justify-content:space-between;padding:3px 2px;font-weight:700}
+.sum .minus{color:var(--ok)}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:10px;background:var(--pink);border:2px solid var(--navy);border-radius:999px;padding:11px 18px;font-family:var(--head);font-weight:600;color:var(--navy);font-size:17px}
+.total b{font-size:20px}
+.paybox{margin-top:14px;border:2px solid var(--navy);border-radius:18px;padding:14px;background:#fff;text-align:center}
+.paybox img.qr{width:min(300px,92%);border-radius:12px;display:block;margin:8px auto}
+.acct{font-family:var(--head);font-size:22px;color:var(--navy);margin:6px 0;word-break:break-all}
+.hint{font-size:12.5px;color:var(--muted);font-weight:700;margin:6px 0}
+.warn{background:var(--waitbg);color:#7a5410;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:800;margin-top:12px}
+.info{background:var(--sky2);color:var(--navy2);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:800;margin-top:12px}
+.steps{display:flex;gap:4px;margin:6px 0 2px}
+.steps i{flex:1;height:7px;border-radius:99px;background:var(--sky)}.steps i.on{background:var(--navy)}
+.foot{display:flex;gap:12px;align-items:center;margin-top:18px;border-top:2px dashed var(--sky);padding-top:14px;font-size:13px;font-weight:700;color:var(--navy2)}
+.foot img{width:64px;flex:none}
+.card{background:#fff;border:2px solid var(--navy);border-radius:22px;box-shadow:4px 4px 0 var(--sky);padding:20px;text-align:center}
+.card img{width:110px}.card h2{font-size:20px;margin:6px 0}
+.live{font-size:11.5px;color:var(--muted);font-weight:800;text-align:center;margin-top:10px}
+@media print{body{background:#fff}.no-print{display:none!important}.wrap{width:100%;padding:0}.nota{box-shadow:none}}
+
+/* ================= KAWAII PASTEL SAILOR / CUTE BLUE ================= */
+:root{--navy:#2c3e6b;--navy2:#3d5490;--sky:#a2d2ff;--sky2:#e6f2ff;--sky3:#f4f9ff;--pink:#ffe58f;--pink2:#fff3c4;--ink:#2c3e6b}
+body{background:#f4f9ff url(../bg-pattern.webp) repeat;background-size:520px 520px}
+.top{justify-content:center;flex-wrap:wrap;gap:4px 12px}
+.top .logo{width:min(230px,70%);height:auto;border:0;border-radius:0;background:none}
+.top small{width:100%;text-align:center;margin:0}
+.kv div{background:var(--sky2)}
+.nota .wm{position:absolute;left:50%;top:52%;width:78%;transform:translate(-50%,-50%) rotate(-8deg);opacity:.07;pointer-events:none;z-index:0}
+.nota>*:not(.wm){position:relative;z-index:1}
+.nota .stamp{position:absolute}
+
+/* v3: palet biru + blush + krem */
+:root{--pink:#ffc8dd;--pink2:#ffe9f2}
+.total{background:var(--pink)}

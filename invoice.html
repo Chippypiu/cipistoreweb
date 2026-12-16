@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F2F8FF">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Invoice — CipiStore</title>
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/invoice.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><img class="logo" src="assets/cipistore-logo.png" alt="CipiStore"><small class="no-print">A Little Place for Big Dreams</small></div>
+  <div id="box"><div class="card"><img src="assets/mascot/mascot-wink.webp" alt=""><h2>Membuka invoice…</h2></div></div>
+  <div class="row no-print" id="actions" hidden>
+    <button class="btn pink" id="printBtn">🖨️ Cetak / Simpan PDF</button>
+    <a class="btn ghost" id="waBtn" href="#" target="_blank" rel="noopener">💬 Chat Admin</a>
+  </div>
+  <div class="live no-print" id="live"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/invoice.js"></script>
+</body>
+</html>

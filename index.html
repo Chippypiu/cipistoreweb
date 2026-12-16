@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F2F8FF">
+<meta name="description" content="CipiStore — A Little Place for Big Dreams. Roblox, Mobile Legends, dan aplikasi premium, dipesan lewat WhatsApp.">
+<title>CipiStore — A Little Place for Big Dreams</title>
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<!-- PREVIEW LINK: setelah punya alamat Netlify, ganti og:image & og:url jadi alamat lengkap, contoh https://namasitus.netlify.app/assets/og-image.jpg -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="CipiStore — A Little Place for Big Dreams">
+<meta property="og:description" content="Roblox, Mobile Legends, dan aplikasi premium. Pilih paket, pesan lewat WhatsApp.">
+<meta property="og:image" content="assets/og-image.jpg">
+<meta property="og:locale" content="id_ID">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/store.css">
+</head>
+<body class="pat">
+<div class="setup-banner" id="setupBanner">Website belum terhubung ke database. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di config.js (lihat PANDUAN).</div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#home" aria-label="CipiStore"><span class="brand-mark"><img src="assets/cipistore-mascot.webp" alt=""></span>CipiStore</a>
+    <nav class="navlinks" id="navlinks" aria-label="Menu utama">
+      <div class="nav-top"><span class="nav-title"><img src="assets/mascot/mascot-wink.webp" alt="" width="44" height="46">Menu</span><button class="nav-close" id="navClose" type="button" aria-label="Tutup menu"><span aria-hidden="true">✕</span> Tutup</button></div>
+      <a href="#home">Beranda</a><a href="#rewards">Rewards</a><a href="#produk">Produk</a><a href="#promo" id="navPromo" hidden>Promo</a><a href="#cara-order">Cara Order</a><a href="#testimoni">Testimoni</a><a href="#faq">FAQ</a><a href="#bayar">Pembayaran</a><a href="#info">Info Toko</a><a href="lacak.html">Lacak</a>
+    </nav>
+    <a class="btn nav-cta" id="navContact" href="#" target="_blank" rel="noopener">Chat Admin</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-expanded="false" aria-controls="navlinks"><b></b><b></b><b></b></button>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="wrap">
+    <div class="slider" id="slider" role="region" aria-roledescription="carousel" aria-label="Banner CipiStore">
+      <div class="slides" id="slides">
+        <article class="slide">
+          <div class="slide-text"><span class="pill">Toko digital kecil yang manis</span>
+            <h1>Hai, selamat datang di <em>CipiStore!</em></h1>
+            <p class="short">A Little Place for Big Dreams</p>
+            <p class="lead">Top up game dan aplikasi premium favoritmu. Pilih paket, isi data pesanan, lalu kirim detailnya ke CipiStore lewat WhatsApp.</p>
+            <a class="btn sm" href="#produk">Lihat Katalog ✦</a></div>
+          <div class="slide-art"><img class="dc bow" src="assets/deco/bow.svg" alt=""><img class="dc spk" src="assets/deco/star.svg" alt=""><img class="dc hrt" src="assets/deco/heart.svg" alt=""><img class="fi f1" src="assets/products/robux.svg" alt=""><img class="fi f2" src="assets/products/capcut.svg" alt=""><img class="mas" src="assets/mascot/mascot-wink.webp" alt="Maskot CipiStore mengedipkan mata menyapa" width="200" height="210"></div>
+        </article>
+        <article class="slide">
+          <div class="slide-text"><span class="pill">Cipi Rewards</span>
+            <h2 id="sPromoTitle">Kumpulkan stempel, hemat pakai kupon</h2>
+            <p class="short" id="sPromoText">Setiap pesanan selesai dapat stempel, dan kupon bisa dipakai saat memesan.</p>
+            <a class="btn sm" id="sPromoBtn" href="#rewards">Lihat Rewards ✦</a></div>
+          <div class="slide-art"><img class="dc bow" src="assets/deco/bow.svg" alt=""><img class="dc spk" src="assets/deco/star.svg" alt=""><img class="dc hrt" src="assets/deco/heart.svg" alt=""><img class="fi f1" src="assets/products/dm-slow.svg" alt=""><img class="fi f2" src="assets/products/starlight.svg" alt=""><img class="mas" src="assets/mascot/mascot-heart.webp" alt="Maskot CipiStore membentuk hati" width="200" height="210" loading="lazy"></div>
+        </article>
+        <article class="slide">
+          <div class="slide-text"><span class="pill">Order tanpa ribet</span>
+            <h2>Kirim dulu, bayar belakangan</h2>
+            <p class="short">Bayar setelah admin konfirmasi pesananmu.</p>
+            <p class="lead">Pembayaran dicek manual oleh admin biar aman. Kami tidak pernah minta password atau OTP.</p>
+            <a class="btn sm" href="#cara-order">Lihat Caranya</a></div>
+          <div class="slide-art"><img class="dc bow" src="assets/deco/bow.svg" alt=""><img class="dc spk" src="assets/deco/star.svg" alt=""><img class="dc hrt" src="assets/deco/heart.svg" alt=""><img class="fi f1" src="assets/products/gamepass.svg" alt=""><img class="fi f2" src="assets/products/netflix.svg" alt=""><img class="mas" src="assets/mascot/mascot-pointing.webp" alt="Maskot CipiStore menunjuk" width="200" height="210" loading="lazy"></div>
+        </article>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="statusbar">
+      <span class="status" id="storeStatus"><i></i><span id="storeStatusText">TOKO OPEN</span></span>
+      <span class="hours" id="hours" hidden></span>
+      <span class="chipinfo" id="annChip" hidden></span>
+      <a class="chipinfo last" id="lastOrder" href="#" hidden>Pesanan terakhirku ›</a>
+    </div>
+  </div>
+</section>
+
+<!-- CIPI REWARDS: kartu ringkas; isi (Kupon + Kartu Stempel) baru tampil setelah tombol "Lihat Rewards" ditekan -->
+<section id="rewards">
+  <div class="wrap">
+    <div class="rw-card" id="rwCard">
+      <img class="rw-star s1" src="assets/deco/star.svg" alt="" aria-hidden="true"><img class="rw-star s2" src="assets/deco/star.svg" alt="" aria-hidden="true">
+      <div class="rw-head">
+        <span class="rw-mas"><img src="assets/mascot/mascot-heart.webp" alt="Maskot CipiStore membentuk hati" width="72" height="75" loading="lazy"></span>
+        <div class="rw-txt"><h2>Cipi Rewards</h2><p>Kumpulkan stempel dan pakai kupon biar belanja makin hemat.</p></div>
+        <button class="btn rw-toggle" id="rwToggle" type="button" aria-expanded="false" aria-controls="rwPanel"><span id="rwToggleText">Lihat Rewards</span><i aria-hidden="true">▾</i></button>
+      </div>
+      <div class="rw-panel" id="rwPanel" inert>
+       <div class="rw-panel-in">
+        <div class="rw-body" id="rwBody">
+          <div class="rw-pane" id="rwCouponPane">
+            <h3>Kupon</h3>
+            <p>Ketuk kupon untuk menyalin kodenya, lalu tulis di form pesanan.</p>
+            <div class="tickets" id="homeTickets">
+              <button class="ticket" type="button" data-code="CIPINEW" aria-label="Salin kode CIPINEW"><div class="tk-main"><b>CIPINEW</b><span>Diskon 10% · maks. Rp1.000</span><small>Min. belanja Rp25.000</small></div><div class="tk-act">SALIN</div></button>
+              <button class="ticket" type="button" data-code="CIPIHEMAT" aria-label="Salin kode CIPIHEMAT"><div class="tk-main"><b>CIPIHEMAT</b><span>Diskon 15% · maks. Rp2.000</span><small>Min. belanja Rp50.000</small></div><div class="tk-act">SALIN</div></button>
+            </div>
+            <p class="hint">Diskon dipasang admin di invoice.</p>
+          </div>
+          <div class="rw-pane rw-stamps" id="rwStampPane">
+            <h3>Kartu Stempel</h3>
+            <p>Setiap pesanan selesai (min. Rp15.000) dapat 1 stempel. Pakai nomor WhatsApp yang sama saat memesan.</p>
+            <div class="slots" role="img" aria-label="5 slot stempel"><span class="slot"><span>1</span></span><span class="slot"><span>2</span></span><span class="slot"><span>3</span></span><span class="slot"><span>4</span></span><span class="slot"><span>5</span></span></div>
+            <div class="reward" id="stampReward">Kumpulkan 5 stempel untuk memilih voucher diskon 15% (maks. Rp3.000) atau hadiah pilihan CipiStore.</div>
+            <div class="row"><a class="btn sm" href="rewards.html">Cek stempelku</a><a class="btn ghost sm" id="stampWa" href="#" target="_blank" rel="noopener">Tanya via WhatsApp</a></div>
+          </div>
+        </div>
+       </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KATALOG PRODUK (kategori + pilihan Cipi + semua produk) -->
+<section class="catalog" id="produk">
+  <img class="peek" src="assets/mascot/mascot-donut.webp" alt="" aria-hidden="true" width="96" height="100">
+  <div class="wrap">
+    <div class="sec-head"><span class="kicker">Katalog</span><h2>Semua produk CipiStore</h2><p class="sub">Pilih kategori atau produk, buka detailnya, lalu pilih paket.</p></div>
+    <div class="cats" id="cats"></div>
+    <div class="picks" id="pilihan" hidden>
+      <h3>Pilihan Cipi</h3>
+      <div class="tabs" id="pickTabs"></div>
+      <div class="grid" id="pickGrid"></div>
+    </div>
+    <div class="toolbar">
+      <input class="search" id="searchInput" type="search" placeholder="🔍  Cari produk…" aria-label="Cari produk">
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="closed-note" id="closedNotice" role="status"><img src="assets/mascot/mascot-crying.webp" alt="" loading="lazy"><div id="closedText">Toko sedang <b>CLOSED</b>.</div></div>
+    <div class="grid" id="productGrid"></div>
+  </div>
+</section>
+
+<!-- PROMO & UPDATE (otomatis tersembunyi jika tidak ada promo aktif) -->
+<section id="promo" hidden>
+  <div class="wrap">
+    <div class="sec-head"><span class="kicker">Promo & Update</span><h2>Info terbaru dari CipiStore</h2></div>
+    <div class="promos" id="promoGrid"></div>
+  </div>
+</section>
+
+<!-- CARA ORDER -->
+<section id="cara-order">
+  <div class="wrap">
+    <div class="sec-head"><span class="kicker">Cara order</span><h2>Gampang, kok!</h2><p class="sub">Jangan bayar sebelum admin mengonfirmasi pesananmu. Kami tidak pernah meminta password atau kode OTP.</p></div>
+    <div class="steps3">
+      <article class="step3"><img src="assets/mascot/mascot-pointing.webp" alt="" loading="lazy"><span class="no">1</span><h3>Pilih & kirim</h3><p>Pilih produk dan paket, isi data singkat, lalu tekan Pesan via WhatsApp. Detail pesanan akan disiapkan otomatis.</p></article>
+      <article class="step3"><img src="assets/mascot/mascot-heart.webp" alt="" loading="lazy"><span class="no">2</span><h3>Admin konfirmasi</h3><p>Kamu tinggal kirim pesan WhatsApp yang sudah disiapkan. Admin akan mengecek dan membalas untuk konfirmasi. Belum perlu bayar.</p></article>
+      <article class="step3"><img src="assets/mascot/mascot-wink.webp" alt="" loading="lazy"><span class="no">3</span><h3>Bayar & selesai</h3><p>Bayar lewat invoice, admin cek manual, lalu pesananmu diproses ♡</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONI -->
+<section id="testimoni">
+  <div class="wrap">
+    <div class="sec-head"><span class="kicker">Testimoni</span><h2>Kata pelanggan</h2></div>
+    <div id="testiBox"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap faq-grid">
+    <div class="faq-side"><div><span class="kicker">FAQ</span><h2>Masih bingung?</h2><p class="sub">Cek jawaban cepat di sini, atau tanya admin langsung.</p></div><img src="assets/mascot/mascot-confused.webp" alt="Maskot CipiStore tampak bingung" loading="lazy"></div>
+    <div>
+      <details><summary>Bagaimana cara memesan?</summary><p>Pilih produk di katalog, pilih paket, isi data yang diminta dan nomor WhatsApp, lalu tekan Pesan via WhatsApp. Detail pesanan akan dicatat dan WhatsApp CipiStore terbuka dengan pesan otomatis. Tekan Kirim agar admin menerima pesananmu.</p></details>
+      <details><summary>Kapan aku harus membayar?</summary><p>Setelah admin mengonfirmasi pesananmu dan mengirim invoice. Jangan transfer sebelum itu. Pembayaran juga diperiksa admin secara manual.</p></details>
+      <details><summary>Apakah perlu memberikan password atau OTP?</summary><p>Tidak pernah. CipiStore tidak meminta password, OTP, atau kode verifikasi apa pun. Untuk Roblox cukup username. Jika ada yang memintanya atas nama CipiStore, jangan berikan.</p></details>
+      <details><summary>Toko lagi CLOSED, apa masih bisa pesan?</summary><p>Bisa. Permintaanmu masuk antrean dan diperiksa admin saat toko kembali buka. Tidak perlu bayar apa pun sebelum ada konfirmasi.</p></details>
+      <details><summary>Kenapa tombol pilih paket tidak bisa ditekan?</summary><p>Paket itu sedang Sold Out atau masih Coming Soon.</p></details>
+      <details><summary>Bisa pesan lebih dari satu produk sekaligus?</summary><p>Saat ini satu pesanan untuk satu produk. Kalau butuh lebih, kirim permintaan terpisah ya.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- PEMBAYARAN -->
+<section id="bayar">
+  <div class="wrap">
+    <div class="sec-head"><span class="kicker">Pembayaran</span><h2>Bayar pakai apa?</h2><p class="sub">Pilih yang paling praktis buat kamu.</p></div>
+    <div class="pay">
+      <div>DANA<small>e-wallet</small></div>
+      <div>GoPay<small>e-wallet</small></div>
+      <div>Bank Jago<small>transfer bank</small></div>
+      <div>QRIS<small>All Payment</small></div>
+    </div>
+    <div class="paynote">💡 Nomor tujuan atau kode QRIS resmi ada di invoice yang dikirim admin setelah pesananmu dikonfirmasi. Jangan transfer sebelum dikonfirmasi, dan pastikan nama penerima sesuai dengan invoice.</div>
+  </div>
+</section>
+
+<!-- INFO TOKO -->
+<section id="info">
+  <div class="wrap">
+    <div class="sec-head"><span class="kicker">Info toko</span><h2>Biar kamu tenang belanja</h2></div>
+    <div class="info">
+      <div class="card"><h3>🔒 Keamanan</h3><ul><li>Tidak meminta password atau OTP</li><li>Hanya data yang perlu untuk pesanan</li><li>Data pesananmu tidak ditampilkan ke publik</li><li>Harga dan stok ditampilkan apa adanya</li></ul></div>
+      <div class="card"><h3>📜 Ketentuan</h3><ul><li>Satu produk untuk satu pesanan</li><li>Pastikan username/ID sudah benar</li><li>Saat toko CLOSED, permintaan tetap bisa dikirim dan masuk antrean</li></ul></div>
+      <div class="card"><h3>💬 Kontak resmi</h3><ul><li>WhatsApp: +62 851-7823-6707</li><li>Pembayaran hanya dikonfirmasi lewat chat resmi ini</li><li>Pembayaran: DANA, GoPay, Bank Jago, QRIS</li></ul></div>
+    </div>
+    <div class="contact" style="margin-top:20px">
+      <div><h2>Ada yang mau ditanyakan?</h2><p>Admin CipiStore siap bantu lewat WhatsApp.</p></div>
+      <a class="btn" id="contactLink" href="#" target="_blank" rel="noopener">Chat Admin ↗</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img class="footer-mascot" src="assets/cipistore-mascot.webp" alt="Maskot CipiStore" loading="lazy">
+    <div class="footer-brand">CipiStore</div>
+    <div class="footer-tagline">A Little Place for Big Dreams</div>
+    <div class="fnav"><a href="#produk">Produk</a><a href="#cara-order">Cara Order</a><a href="rewards.html">Rewards</a><a href="lacak.html">Lacak Pesanan</a><a href="#faq">FAQ</a><a href="#info">Info Toko</a></div>
+    <div>© <span id="year"></span> CipiStore. Dibuat dengan ♡</div>
+  </div>
+</footer>
+
+<a class="cs-fab" id="csFab" href="#" target="_blank" rel="noopener" aria-label="Chat CS lewat WhatsApp"><img src="assets/mascot/mascot-wink.webp" alt=""><span>Chat CS</span></a>
+
+<!-- MODAL DETAIL + ORDER -->
+<div class="back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal" id="modal">
+    <button class="x" id="closeModal" aria-label="Tutup">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/nav.js"></script>
+<script src="assets/js/store.js"></script>
+</body>
+</html>
