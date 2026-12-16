@@ -404,57 +404,7 @@ footer .footer-tagline{font-size:12px;color:var(--muted);margin-top:2px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-
-/* ---------- FIX RESPONSIVE MOBILE: CipiStore ---------- */
-html, body {
-  width: 100%;
-  max-width: 100%;
-}
-body {
-  overflow-x: clip;
-}
-.wrap {
-  min-width: 0;
-}
-.grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.prod {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.toolbar,
-.search,
-.filters {
-  min-width: 0;
-  max-width: 100%;
-}
-.search {
-  display: block;
-}
-@media (max-width: 800px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 760px) {
-  /* Kartu pilihan mengikuti grid HP, bukan memaksa lebar carousel */
-  .picks .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    overflow: visible;
-    scroll-snap-type: none;
-  }
-  .picks .prod {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-  }
-}
-@media (max-width: 420px) {
-  .grid,
-  .picks .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+/* v8.1 — foto produk (JPG/PNG/WebP unggahan) tampil penuh di kotak katalog; ikon bawaan .svg tetap 84px.
+   Sebelumnya semua gambar dipaksa kotak 84x84 sehingga foto lebar mengecil. Ruang atas disisakan untuk label (Terlaris!/Available). */
+.thumb .ic img:not([src$=".svg"]){position:absolute;inset:0;width:100%;height:100%;border-radius:0;object-fit:contain;padding:30px 8px 8px;box-sizing:border-box}
+.mhead .thumb .ic img:not([src$=".svg"]){padding:4px}
