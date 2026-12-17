@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "CipiStore — A Little Place for Big Dreams",
+  "short_name": "CipiStore",
+  "description": "Toko digital CipiStore: Roblox, Mobile Legends, dan aplikasi premium, dipesan lewat WhatsApp.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "id",
+  "theme_color": "#64b5f6",
+  "background_color": "#e3f2fd",
+  "categories": ["shopping"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
