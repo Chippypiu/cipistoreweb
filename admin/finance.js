@@ -19,7 +19,7 @@ A.pages.finance = {
     el.innerHTML = `<div class="pagehead"><h2>Keuangan</h2><div class="row"><button class="btn ghost sm" id="exO">⬇ CSV pesanan</button><button class="btn ghost sm" id="exE">⬇ CSV pengeluaran</button></div></div>
       <div class="tabs" id="fTabs"></div><div class="row" id="fCustom" style="margin-bottom:10px" hidden><input type="date" id="fFrom" style="width:auto"><span>s/d</span><input type="date" id="fTo" style="width:auto"></div><div id="fBody"></div>`;
     const data = () => {
-      const sales = S.orders.filter(o => COUNTED.includes(o.status)).filter(o => { const k = dayKey(o.paid_at || o.created_at); return k >= from && k <= to; });
+      const sales = S.orders.filter(isSale).filter(o => { const k = dayKey(o.paid_at || o.created_at); return k >= from && k <= to; });
       const exps = S.expenses.filter(e => e.spent_on >= from && e.spent_on <= to);
       return { sales, exps };
     };
@@ -45,7 +45,7 @@ A.pages.finance = {
       <div class="card"><h3>Penjualan per hari</h3><div class="bars">${Object.entries(days).map(([d, v]) => `<div style="height:${Math.max(2, v / max * 100)}%" data-t="${d.slice(5)}: ${rp(v)}"></div>`).join("")}</div></div>
       <div class="card tw"><h3>Per produk</h3>${Object.keys(byP).length ? `<table><tr><th>Produk</th><th>Terjual</th><th>Penjualan</th></tr>${Object.entries(byP).sort((a, b) => b[1].sum - a[1].sum).map(([n, r]) => `<tr><td>${esc(n)}</td><td>${r.n}</td><td>${rp(r.sum)}</td></tr>`).join("")}</table>` : `<p class="hint">Belum ada penjualan di rentang ini.</p>`}</div>
       <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Pengeluaran</h3><button class="btn pink sm" id="eAdd">+ Catat</button></div>
-        ${exps.length ? exps.map(e => `<div class="item" data-e="${e.id}"><div class="l"><b>${esc(e.description)}</b><small>${fmtDate(e.spent_on + "T12:00:00+07:00")} · ${esc(e.category)}</small></div><div class="r"><b>${rp(e.amount)}</b></div></div>`).join("") : `<p class="hint">Belum ada pengeluaran di rentang ini.</p>`}</div>`;
+        ${exps.length ? exps.map(e => `<div class="item" data-e="${e.id}"><div class="l"><b>${esc(e.description)}</b><small>${fmtDate(e.spent_on + "T12:00:00+08:00")} · ${esc(e.category)}</small></div><div class="r"><b>${rp(e.amount)}</b></div></div>`).join("") : `<p class="hint">Belum ada pengeluaran di rentang ini.</p>`}</div>`;
       $("fBody").querySelectorAll("[data-e]").forEach(r => r.addEventListener("click", () => openExpense(S.expenses.find(e => e.id === r.dataset.e), draw)));
       $("eAdd").addEventListener("click", () => openExpense(null, draw));
     }
@@ -55,7 +55,7 @@ A.pages.finance = {
       const rows = [["Tanggal", "Kode Pesanan", "Pembeli", "Produk", "Paket", "Harga", "Diskon", "Biaya Admin", "Total", "Metode", "Status", "Modal", "Untung", "Catatan"]];
       S.orders.filter(o => { const k = dayKey(o.created_at); return k >= from && k <= to; }).sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).forEach(o => {
         const pay = S.payments.find(p => p.order_id === o.id && p.status === "terverifikasi");
-        const xs = o.status === "selesai" ? "Selesai" : o.status === "dibatalkan" ? "Dibatalkan" : COUNTED.includes(o.status) ? "Lunas" : "Belum Bayar";
+        const xs = o.status === "selesai" ? "Selesai" : o.status === "dibatalkan" ? "Dibatalkan" : isPaid(o) ? "Lunas" : "Belum Bayar";
         rows.push([dayKey(o.created_at), o.order_code, o.customer_name, o.product_name, o.package_name, o.unit_price * o.qty, o.discount, o.admin_fee, o.total, (pay && pay.method_label) || (methodOf(o) || {}).label || "", xs, o.cost ?? "", o.cost != null ? o.total - o.cost : "", o.admin_note]);
       });
       download(`CipiStore_pesanan_${from}_${to}.csv`, csv(rows));

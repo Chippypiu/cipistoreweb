@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#F2F8FF">
 <title>Cipi Dashboard — CipiStore</title>
 <link rel="icon" type="image/png" href="../assets/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin.css">
@@ -31,8 +33,10 @@
   <header class="top">
     <div class="brand"><img src="../assets/cipistore-mascot.webp" alt=""><span>Cipi Dashboard</span></div>
     <button class="storepill" id="storePill" title="Ketuk untuk ubah status toko">TOKO OPEN</button>
+    <a class="bell" id="bell" href="#/notifs" aria-label="Notifikasi" hidden>🔔<span class="bdg" hidden>0</span></a>
   </header>
   <nav class="side" id="side"></nav>
+  <div id="netBar" class="netbar" role="status" hidden>Tidak ada koneksi internet. Perubahan belum tersimpan sampai kembali online.</div>
   <main id="page"></main>
   <nav class="nav" id="bottomNav"></nav>
 </div>
@@ -45,10 +49,17 @@
 <script src="media.js"></script>
 <script src="orders.js"></script>
 <script src="catalog.js"></script>
+<script src="categories.js"></script>
 <script src="promos.js"></script>
 <script src="finance.js"></script>
 <script src="banners.js"></script>
 <script src="rewards.js"></script>
+<script src="notifs.js"></script>
 <script src="boot.js"></script>
+<script>
+  // PWA: SW dibagi dengan situs utama (admin tidak pernah di-cache). Banner offline.
+  if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(function () {}); });
+  (function () { var b = document.getElementById("netBar"); function f() { b.hidden = navigator.onLine; } window.addEventListener("online", f); window.addEventListener("offline", f); f(); })();
+</script>
 </body>
 </html>

@@ -131,3 +131,14 @@ td input,td select{min-height:36px;padding:5px 8px;font-size:13px}
 .item.prow{flex-wrap:wrap}.item.prow .l{flex:1 1 100%}.item.prow .l b{white-space:normal}.item.prow .l small{white-space:normal;overflow:visible}
 .item.prow .chip{white-space:normal;border-radius:12px;margin-top:3px}
 .item.prow .r{flex-direction:row;flex-wrap:wrap;width:100%;justify-content:flex-end;gap:6px}
+
+/* v9: chip ganda, lonceng notifikasi, banner offline, sub-pengaturan */
+.chips{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.bell{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;border:2px solid var(--navy);border-radius:50%;background:#fff;font-size:18px;text-decoration:none;flex:none}
+.bell .bdg{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+.bell[hidden],.bell .bdg[hidden]{display:none}
+.top .storepill{margin-left:auto}
+.netbar{position:sticky;top:52px;z-index:29;background:var(--badbg);color:var(--bad);font-weight:800;font-size:13px;padding:8px 14px;text-align:center}
+.netbar[hidden]{display:none}
+.sub{margin-left:18px;padding-left:10px;border-left:2px dashed var(--sky)}
+.item .row{flex-wrap:nowrap}

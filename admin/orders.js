@@ -1,23 +1,28 @@
 /* Cipi Dashboard — pesanan, invoice, pembayaran. */
 
 /* ---------- daftar pesanan ---------- */
-const ORDER_TABS = [["all", "Semua"], ["dup", "⚠ Duplikat?"], ["menunggu_konfirmasi", "Baru"], ["dikonfirmasi", "Dikonfirmasi"], ["menunggu_pembayaran", "Menunggu bayar"], ["proses", "Diproses"], ["selesai", "Selesai"], ["dibatalkan", "Batal"]];
-const inTab = (o, t) => t === "all" || (t === "dup" ? isDupFlag(o) : t === "proses" ? ["pembayaran_terverifikasi", "diproses"].includes(o.status) : o.status === t);
+const ORDER_TABS = [["all", "Semua"], ["dup", "⚠ Duplikat?"], ["menunggu_konfirmasi", "Baru"], ["dikonfirmasi", "Dikonfirmasi"], ["menunggu_pembayaran", "Menunggu bayar"], ["proses", "Diproses"], ["late", "⏰ Terlambat"], ["selesai", "Selesai"], ["dibatalkan", "Batal"]];
+const inTab = (o, t) => t === "all" || (t === "late" ? isLate(o) : t === "dup" ? isDupFlag(o) : t === "proses" ? ["pembayaran_terverifikasi", "diproses"].includes(o.status) : o.status === t);
 A.pages.orders = {
   render(el) {
-    let tab = A.orderFilter || "all"; A.orderFilter = null; let term = "";
+    let tab = A.orderFilter || "all"; A.orderFilter = null; let term = "", src = A.orderSrc || "all", pay = A.orderPay || "all";
     el.innerHTML = `<div class="pagehead"><h2>Pesanan</h2><button class="btn pink sm" id="addManual">+ Pesanan manual</button></div>
       <input id="oSearch" type="search" placeholder="🔍 Cari kode, nama, WhatsApp, produk, username…" style="margin-bottom:8px">
+      <div class="g2" style="margin-bottom:8px"><select id="oSrc" aria-label="Sumber pesanan"><option value="all">Semua sumber</option><option value="website">Website</option><option value="whatsapp_manual">WhatsApp / Manual</option></select>
+      <select id="oPay" aria-label="Status pembayaran"><option value="all">Semua pembayaran</option><option value="belum">Belum Bayar</option><option value="lunas">Lunas</option></select></div>
       <div class="tabs" id="oTabs"></div><div id="oList"></div>`;
     const draw = () => {
       $("oTabs").innerHTML = ORDER_TABS.map(([k, l]) => `<button class="tab ${k === tab ? "on" : ""}" data-t="${k}">${l}<i>${S.orders.filter(o => inTab(o, k)).length}</i></button>`).join("");
       $("oTabs").querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.t; draw(); }));
       const t = term.toLowerCase();
-      const list = S.orders.filter(o => inTab(o, tab)).filter(o => !t || [o.order_code, o.customer_name, o.whatsapp, o.product_name, o.package_name, JSON.stringify(o.form_data)].join(" ").toLowerCase().includes(t));
+      const list = S.orders.filter(o => inTab(o, tab)).filter(o => src === "all" || (src === "website" ? o.source !== "whatsapp_manual" : o.source === "whatsapp_manual")).filter(o => pay === "all" || (pay === "lunas") === isPaid(o)).filter(o => !t || [o.order_code, o.customer_name, o.whatsapp, o.product_name, o.package_name, JSON.stringify(o.form_data)].join(" ").toLowerCase().includes(t));
       $("oList").innerHTML = list.length ? list.slice(0, 200).map(o => orderRowHTML(o)).join("") : `<div class="empty"><img src="../assets/mascot/mascot-confused.webp" alt="">Tidak ada pesanan di sini.</div>`;
       bindOrderRows($("oList"));
     };
     $("oSearch").addEventListener("input", e => { term = e.target.value.trim(); draw(); });
+    $("oSrc").value = src; $("oPay").value = pay;
+    $("oSrc").addEventListener("change", e => { src = A.orderSrc = e.target.value; draw(); });
+    $("oPay").addEventListener("change", e => { pay = A.orderPay = e.target.value; draw(); });
     $("addManual").addEventListener("click", () => openManualOrder());
     draw(); A.redraw = draw;
   }
@@ -43,9 +48,29 @@ function identityRows(o) {
 }
 function openOrder(id) {
   const api = openModal("Detail pesanan", "", { wide: true });
-  let events = null;
-  async function loadEvents() { try { events = await q(sb.from("order_events").select("*").eq("order_id", id).order("at")); } catch (e) { events = []; } const tl = api.body.querySelector("#tl"); if (tl) tl.innerHTML = tlHTML(); }
-  const tlHTML = () => (events || []).map(e => `<li><b>${esc((STATUS[e.to_status] || {}).label || e.to_status)}</b><small>${fmtDateTime(e.at)} · ${esc(e.actor)}${e.note ? " · " + esc(e.note) : ""}</small></li>`).join("") || '<li class="hint">Memuat…</li>';
+  let events = null, history = [];
+  async function loadEvents() {
+    try { events = await q(sb.from("order_events").select("*").eq("order_id", id).order("at")); } catch (e) { events = []; }
+    try { history = await q(sb.from("order_history").select("*").eq("order_id", id).order("at")); } catch (e) { history = []; }   // [] bila migration 09 belum dijalankan
+    const tl = api.body.querySelector("#tl"); if (tl) tl.innerHTML = tlHTML();
+  }
+  const PAYLBL = { belum_bayar: "Belum Bayar", terverifikasi: "Lunas", dibatalkan: "Dibatalkan" };
+  const stLbl = v => (STATUS[v] || {}).label || v || "-";
+  function tlHTML() {
+    if (events === null) return '<li class="hint">Memuat…</li>';
+    const first = history.length ? Math.min(...history.map(x => +new Date(x.at))) : Infinity;
+    const items = [
+      ...events.filter(e => +new Date(e.at) < first - 1000).map(e => ({ at: e.at, t: stLbl(e.to_status), sub: [esc(e.actor), e.note ? esc(e.note) : ""] })),
+      ...history.map(h => ({
+        at: h.at,
+        t: h.kind === "status" ? (h.from_value ? `Status: ${esc(stLbl(h.from_value))} → ${esc(stLbl(h.to_value))}` : esc(stLbl(h.to_value)))
+          : h.kind === "payment" ? `Pembayaran: ${esc(PAYLBL[h.from_value] || h.from_value || "-")} → ${esc(PAYLBL[h.to_value] || h.to_value)}`
+          : (h.to_value === "true" ? "Ditandai Delay" : "Delay dihapus"),
+        sub: [esc(h.actor), h.note ? esc(h.note) : "", h.delay_reason && (h.kind === "delay" ? h.to_value === "true" : h.to_value === "diproses") ? "Alasan delay: " + esc(h.delay_reason) : ""]
+      }))
+    ].sort((a, b) => new Date(a.at) - new Date(b.at));
+    return items.map(i => `<li><b>${i.t}</b><small>${wita(i.at)}${i.sub.filter(Boolean).map(x => " · " + x).join("")}</small></li>`).join("") || '<li class="hint">Belum ada riwayat.</li>';
+  }
 
   async function afterChange(msg) { await guard(refreshAll); await loadEvents(); draw(); if (msg) toast(msg); render_if_page(); }
   const render_if_page = () => { if (["orders", "dash", "invoices", "payments"].includes(A.page)) render(); };
@@ -67,10 +92,11 @@ function openOrder(id) {
     if (!["selesai", "dibatalkan"].includes(st)) acts.push(["cancel", "✖ Batalkan pesanan", "danger"]);
     const ids = identityRows(o);
     const cp = v => v ? `<button class="copy" data-copy="${esc(v)}" title="Salin">📋</button>` : "";
-    const key = TPL_FOR[st], msgText = fillTpl(tplText(key), o);
+    let key = TPL_FOR[st]; if (key === "paid" && !isPaid(o)) key = inv ? "invoice" : "confirm";   // jangan kirim teks "pembayaran terverifikasi" sebelum benar-benar Lunas
+    const msgText = fillTpl(tplText(key), o);
     const missing = inv && m && !(m.kind === "qris" ? m.qris_image : m.account_no) ? `<div class="notice warn">Metode bayar “${esc(m.label)}” belum lengkap (nomor/QRIS kosong). Lengkapi di Pembayaran › Metode bayar.</div>` : "";
     api.body.innerHTML = `
-      <div class="row" style="justify-content:space-between"><div><h3 style="font-size:20px">${esc(o.order_code)}</h3><div class="hint">${fmtDateTime(o.created_at)} · ${o.source === "whatsapp_manual" ? "Manual dari WhatsApp" : "Website"}</div></div><div style="text-align:right">${chip(STATUS, st)}<br>${chip(PAY, o.payment_status)}</div></div>
+      <div class="row" style="justify-content:space-between"><div><h3 style="font-size:20px">${esc(o.order_code)}</h3><div class="hint">${wita(o.created_at)} · ${o.source === "whatsapp_manual" ? "Manual dari WhatsApp" : "Website"}</div></div><div style="text-align:right"><span class="chips">${workChip(o)}${payChip(o)}${lateChip(o)}</span><br><small class="hint">Tahap: ${esc(STATUS[st] ? STATUS[st].label : st)}</small></div></div>
       ${dupBanner(o)}
       <div class="kv">
         <div><small>Pelanggan</small><b>${esc(o.customer_name || "-")}</b></div>
@@ -85,6 +111,7 @@ function openOrder(id) {
         ${inv ? `<div><small>Invoice</small><b>${esc(inv.invoice_no)}</b></div><div><small>Metode bayar</small><b>${esc(m ? m.label : "-")}</b></div>` : ""}
       </div>${missing}
       ${inv ? `<div class="row"><a class="btn ghost sm" href="${esc(invoiceUrl(o))}" target="_blank" rel="noopener">Buka invoice ↗</a><button class="btn ghost sm" id="cpLink">Salin tautan</button></div>` : ""}
+      ${workCardHTML(o)}
       <div class="sec">Langkah berikutnya</div>
       <div class="row" id="acts">${acts.map(([k, l, c]) => `<button class="btn ${c}" data-act="${k}">${l}</button>`).join("") || '<span class="hint">Pesanan selesai.</span>'}</div>
       ${st === "menunggu_pembayaran" ? `<div class="notice">Pembayaran hanya diverifikasi manual oleh admin. Jangan anggap screenshot sebagai bukti bayar; cek mutasi DANA/GoPay/Bank Jago/QRIS dulu.</div>` : ""}
@@ -104,6 +131,7 @@ function openOrder(id) {
       <div class="row"><select id="manSt" style="flex:1">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === st ? "selected" : ""}>${v.label}</option>`).join("")}</select><button class="btn ghost sm" id="manGo">Ubah</button></div>
       <div class="sec">Riwayat</div><ul class="tl" id="tl">${tlHTML()}</ul>`;
     const b = api.body;
+    bindWorkCard(o, b, afterChange);
     b.querySelectorAll("[data-copy]").forEach(x => x.addEventListener("click", () => copyText(x.dataset.copy)));
     b.querySelectorAll("[data-dupopen]").forEach(x => x.addEventListener("click", e => { e.preventDefault(); openOrder(x.dataset.dupopen); }));
     const dOk = b.querySelector("[data-dupok]"); if (dOk) dOk.addEventListener("click", async () => { await guard(async () => { await dupMarkReviewed(o); await afterChange("Ditandai bukan duplikat ✓"); }); });
@@ -201,52 +229,165 @@ function openVerifyForm(o, after) {
   });
 }
 
+/* ---------- kartu pengerjaan & pembayaran (di detail pesanan) ---------- */
+function workCardHTML(o) {
+  if (!S.migrated) return `<div class="sec">Pengerjaan & pembayaran</div><div class="notice warn">Jadwal, Delay, durasi, dan tombol Lunas/Belum Bayar aktif setelah <b>database/09_dashboard_v9.sql</b> dijalankan di Supabase.</div>`;
+  const dur = workDuration(o), open = isOpen(o), paid = isPaid(o);
+  return `<div class="sec">Pengerjaan & pembayaran</div>
+    <div class="card" id="wCard">
+      <div class="kv">
+        <div><small>Status pesanan</small><b>${workChip(o)} ${lateChip(o)}</b></div>
+        <div><small>Pembayaran</small><b>${payChip(o)}</b></div>
+        <div><small>Pesanan dibuat</small><b>${wita(o.created_at)}</b></div>
+        <div><small>Durasi pengerjaan aktual</small><b>${dur ? esc(dur.text) : "-"}</b></div>
+        <div><small>Selesai</small><b>${o.completed_at ? wita(o.completed_at) : "-"}</b></div>
+        ${o.is_delayed ? `<div class="full"><small>Alasan Delay</small><b>${esc(o.delay_reason || "-")}</b></div>` : ""}
+      </div>
+      <div class="row" style="margin:8px 0">
+        <button class="btn ${paid ? "ghost" : "pink"} sm" id="wPay">${paid ? "↩︎ Tandai Belum Bayar" : "✅ Tandai Lunas"}</button>
+        ${open ? `<button class="btn ghost sm" id="wDelay">${o.is_delayed ? "▶ Lanjutkan (hapus Delay)" : "⏳ Tandai Delay"}</button>` : ""}
+      </div>
+      <div class="hint">Mengubah status pengerjaan tidak mengubah status pembayaran, dan sebaliknya.</div>
+      <div class="g2"><label class="field"><span>Pengerjaan dimulai (WITA)</span><input id="wStart" type="datetime-local" value="${toLocalInput(o.started_at)}"></label>
+      <label class="field"><span>Estimasi selesai (WITA)</span><input id="wEst" type="datetime-local" value="${toLocalInput(o.estimated_at)}"></label></div>
+      <label class="field"><span>Tanggal expired (opsional)</span><input id="wExp" type="date" value="${esc(o.expires_on || "")}"></label>
+      <div class="hint">Pengingat expired H-7, H-3, dan H-1 hanya berlaku bila tanggal expired diisi. Mengubahnya otomatis menjadwal ulang pengingat.</div>
+      <div class="err" id="wErr"></div><button class="btn sm" id="wSave">Simpan jadwal</button>
+    </div>`;
+}
+function bindWorkCard(o, root, afterChange) {
+  if (!S.migrated) return;
+  const err = t => { const e = root.querySelector("#wErr"); if (e) e.textContent = t; };
+  const pay = root.querySelector("#wPay");
+  if (pay) pay.addEventListener("click", async () => {
+    const paid = isPaid(o), st = o.status;
+    if (!paid) {
+      if (st === "menunggu_pembayaran") { openVerifyForm(o, afterChange); return; }   // alur verifikasi lama (mencatat pembayaran lengkap)
+      if (!confirmBox(`Tandai ${o.order_code} LUNAS sebesar ${rp(o.total)}? Pastikan uang benar-benar sudah masuk.`)) return;
+      await guard(async () => { await q(sb.rpc("admin_set_paid", { p_order_id: String(o.id), p_paid: true, p_amount: o.total, p_method: (methodOf(o) || {}).label || (o.source === "whatsapp_manual" ? "WhatsApp / Manual" : "Manual"), p_note: "" })); await afterChange("Ditandai Lunas ✓"); });
+    } else {
+      if (!confirmBox(`Ubah ${o.order_code} menjadi BELUM BAYAR? Pesanan ini tidak lagi dihitung sebagai omzet.`)) return;
+      if (st === "pembayaran_terverifikasi") {
+        const pm = S.payments.find(x => x.order_id === o.id && x.status === "terverifikasi");
+        if (pm) { const why = prompt("Alasan membatalkan verifikasi?"); if (why === null) return; await guard(async () => { await q(sb.rpc("admin_void_payment", { p_payment_id: pm.id, p_reason: why })); await afterChange("Verifikasi dibatalkan"); }); return; }
+      }
+      await guard(async () => { await q(sb.rpc("admin_set_paid", { p_order_id: String(o.id), p_paid: false })); await afterChange("Ditandai Belum Bayar"); });
+    }
+  });
+  const dl = root.querySelector("#wDelay");
+  if (dl) dl.addEventListener("click", async () => {
+    if (o.is_delayed) { await guard(async () => { await q(sb.from("orders").update({ is_delayed: false, status_note: "Delay dihapus, pengerjaan dilanjutkan" }).eq("id", o.id)); await afterChange("Delay dihapus ✓"); }); return; }
+    const m = openModal("Tandai Delay", `<label class="field"><span>Alasan delay *</span><textarea id="dReason" maxlength="200" placeholder="mis. menunggu stok / kendala akun pelanggan"></textarea></label>
+      <label class="field"><span>Estimasi selesai baru (opsional)</span><input id="dEst" type="datetime-local" value="${toLocalInput(o.estimated_at)}"></label>
+      <div class="err" id="dErr"></div><button class="btn block" id="dGo" style="width:100%">Simpan Delay</button>`);
+    m.body.querySelector("#dGo").addEventListener("click", async () => {
+      const why = m.body.querySelector("#dReason").value.trim(), est = fromLocalInput(m.body.querySelector("#dEst").value);
+      const de = m.body.querySelector("#dErr");
+      if (!why) { de.textContent = "Alasan delay wajib diisi."; return; }
+      if (SECRET.test(why)) { de.textContent = "Teks mengandung kata password/OTP."; return; }
+      if (est === undefined) { de.textContent = "Format estimasi belum benar."; return; }
+      m.body.querySelector("#dGo").disabled = true;
+      const ok = await guard(async () => { await q(sb.from("orders").update({ is_delayed: true, delay_reason: why, status_note: "Ditandai Delay: " + why, ...(est ? { estimated_at: est } : {}) }).eq("id", o.id)); return true; });
+      if (!ok) { m.body.querySelector("#dGo").disabled = false; return; }
+      m.close(); await afterChange("Ditandai Delay ✓");
+    });
+  });
+  const sv = root.querySelector("#wSave");
+  if (sv) sv.addEventListener("click", async () => {
+    const st = fromLocalInput(root.querySelector("#wStart").value), est = fromLocalInput(root.querySelector("#wEst").value), exp = root.querySelector("#wExp").value || null;
+    if (st === undefined || est === undefined) return err("Format tanggal/jam belum benar.");
+    if (st && est && new Date(est) < new Date(st)) return err("Estimasi selesai tidak boleh sebelum pengerjaan dimulai.");
+    err(""); sv.disabled = true;
+    const ok = await guard(async () => { await q(sb.from("orders").update({ started_at: st, estimated_at: est, expires_on: exp }).eq("id", o.id)); return true; });
+    sv.disabled = false; if (ok) await afterChange("Jadwal tersimpan ✓");
+  });
+}
+
 /* ---------- pesanan manual (dari WhatsApp) ---------- */
 function openManualOrder() {
-  const prods = S.products.filter(p => p.active);
-  const api = openModal("Pesanan manual", `
-    <p class="hint">Untuk pesanan yang masuk lewat WhatsApp, supaya semua transaksi tercatat di satu tempat.</p>
+  const prods = S.products.filter(p => p.active), mig = S.migrated, nowIn = toLocalInput(new Date().toISOString());
+  const api = openModal("Pesanan manual (WhatsApp)", `
+    <p class="hint">Catat pesanan yang kamu terima lewat WhatsApp. Pesanan ini tampil di daftar yang sama, bertanda “WA manual”, dan tidak memicu notifikasi pesanan baru website.</p>
     <label class="field"><span>Produk</span><select id="mProd">${prods.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}<option value="custom">➕ Lainnya (tulis sendiri)</option></select></label>
     <div id="mPkgBox"></div>
-    <div class="g2"><label class="field"><span>Nama pelanggan</span><input id="mName" maxlength="30"></label><label class="field"><span>WhatsApp</span><input id="mWa" inputmode="tel" placeholder="0812…"></label></div>
+    <div class="g2"><label class="field"><span>Nama pelanggan</span><input id="mName" maxlength="30"></label><label class="field"><span>Nomor WhatsApp</span><input id="mWa" inputmode="tel" placeholder="0812…"></label></div>
     <div id="mIdBox"></div>
-    <div class="g2"><label class="field"><span>Harga (Rp) *</span><input id="mPrice" inputmode="numeric"></label><label class="field"><span>Modal (Rp)</span><input id="mCost" inputmode="numeric" placeholder="opsional"></label></div>
-    <label class="field"><span>Status awal</span><select id="mSt"><option value="menunggu_konfirmasi">Menunggu Konfirmasi</option><option value="dikonfirmasi" selected>Dikonfirmasi</option><option value="pembayaran_terverifikasi">Pembayaran Terverifikasi (sudah dibayar)</option><option value="diproses">Diproses</option><option value="selesai">Selesai (catat riwayat)</option></select></label>
-    <label class="field"><span>Catatan internal</span><input id="mNote" maxlength="200"></label>
+    <div class="g3"><label class="field"><span>Jumlah</span><input id="mQty" inputmode="numeric" value="1"></label><label class="field"><span>Harga jual (Rp) *</span><input id="mPrice" inputmode="numeric"></label><label class="field"><span>Modal total (Rp)</span><input id="mCost" inputmode="numeric" placeholder="opsional"></label></div>
+    <label class="field"><span>Total pembayaran (Rp)</span><input id="mTotal" inputmode="numeric"><div class="hint">Otomatis = harga × jumlah. Ubah bila ada diskon atau biaya admin.</div></label>
+    <div class="g2"><label class="field"><span>Status pembayaran</span><select id="mPay"><option value="belum">Belum Bayar</option><option value="lunas">Lunas</option></select></label>
+    <label class="field"><span>Status pesanan</span><select id="mWork"><option value="menunggu">Menunggu</option><option value="diproses">Diproses</option><option value="delay">Delay</option><option value="selesai">Selesai</option><option value="dibatalkan">Dibatalkan</option></select></label></div>
+    <div id="mDelayBox" hidden><label class="field"><span>Alasan delay *</span><input id="mDelay" maxlength="200"></label></div>
+    ${mig ? `<div class="g2"><label class="field"><span>Tanggal pesanan (WITA)</span><input id="mDate" type="datetime-local" value="${nowIn}"></label><label class="field"><span>Estimasi selesai</span><input id="mEst" type="datetime-local"></label></div>
+    <label class="field"><span>Tanggal expired (opsional)</span><input id="mExp" type="date"></label>` : `<div class="notice warn">Tanggal pesanan, estimasi selesai, dan expired aktif setelah migration 09 dijalankan.</div>`}
+    <label class="field"><span>Catatan admin</span><input id="mNote" maxlength="200"></label>
     <div class="err" id="mErr"></div><button class="btn block" id="mGo" style="width:100%">Simpan pesanan</button>`);
   const cur = () => S.products.find(p => p.id === $("mProd").value);
+  let totalTouched = false, costTouched = false;
+  const calcCost = () => { if (costTouched) return; const k = pkgOf(($("mPkg") || {}).value); const c = k && S.costs[k.id]; $("mCost").value = c != null ? c * (num($("mQty").value) || 1) : ""; };
+  const calcTotal = () => { if (!totalTouched) { const p = num($("mPrice").value), n = num($("mQty").value) || 1; $("mTotal").value = p == null ? "" : p * n; } };
   function drawProd() {
     const p = cur(), custom = !p;
     const pk = p ? S.packages.filter(k => k.product_id === p.id && k.active) : [];
     $("mPkgBox").innerHTML = custom
-      ? `<div class="g2"><label class="field"><span>Nama produk *</span><input id="mCName" maxlength="60"></label><label class="field"><span>Paket / nominal *</span><input id="mCPkg" maxlength="60"></label></div>`
-      : `<label class="field"><span>Paket</span><select id="mPkg"><option value="">— tulis sendiri —</option>${pk.map(k => `<option value="${k.id}">${esc(k.nominal)}${k.price != null ? " · " + rp(k.price) : ""}</option>`).join("")}</select></label><div id="mPkgOwn"></div>`;
+      ? `<div class="g2"><label class="field"><span>Nama produk *</span><input id="mCName" maxlength="60"></label><label class="field"><span>Paket / varian *</span><input id="mCPkg" maxlength="60"></label></div>`
+      : `<label class="field"><span>Paket / varian</span><select id="mPkg"><option value="">— tulis sendiri —</option>${pk.map(k => `<option value="${k.id}">${esc(k.nominal)}${k.price != null ? " · " + rp(k.price) : ""}</option>`).join("")}</select></label><div id="mPkgOwn"></div>`;
     const t = custom ? "app" : p.form_type;
     $("mIdBox").innerHTML = t === "roblox" ? `<label class="field"><span>Username Roblox</span><input id="mF1"></label>` : t === "mlbb" ? `<div class="g2"><label class="field"><span>User ID</span><input id="mF1" inputmode="numeric"></label><label class="field"><span>Server ID</span><input id="mF2" inputmode="numeric"></label></div>` : "";
     const sel = $("mPkg");
     const own = () => { $("mPkgOwn").innerHTML = sel && !sel.value ? `<label class="field"><span>Nama paket *</span><input id="mOwnPkg" maxlength="60"></label>` : ""; };
-    if (sel) { sel.addEventListener("change", () => { own(); const k = pkgOf(sel.value); if (k) { $("mPrice").value = k.price ?? ""; $("mCost").value = S.costs[k.id] ?? ""; } }); own(); if (pk[0]) { sel.value = pk[0].id; sel.dispatchEvent(new Event("change")); } }
+    const fill = () => { const k = sel && pkgOf(sel.value); if (k) { $("mPrice").value = k.price ?? ""; costTouched = false; totalTouched = false; calcCost(); calcTotal(); } };
+    if (sel) { sel.addEventListener("change", () => { own(); fill(); }); own(); if (pk[0]) { sel.value = pk[0].id; own(); fill(); } }
   }
   $("mProd").addEventListener("change", drawProd); drawProd();
+  $("mPrice").addEventListener("input", calcTotal); $("mQty").addEventListener("input", () => { calcCost(); calcTotal(); }); $("mCost").addEventListener("input", () => { costTouched = true; });
+  $("mTotal").addEventListener("input", () => { totalTouched = true; });
+  $("mWork").addEventListener("change", () => { $("mDelayBox").hidden = $("mWork").value !== "delay"; });
   $("mGo").addEventListener("click", async () => {
-    const p = cur(), price = num($("mPrice").value), err = t => { $("mErr").textContent = t; };
+    const p = cur(), price = num($("mPrice").value), qty = num($("mQty").value), total = num($("mTotal").value), err = t => { $("mErr").textContent = t; };
     let pname, kname, pid = null, kid = null, ftype = "app", cat = "";
     if (p) { pname = p.name; pid = p.id; ftype = p.form_type; cat = (S.categories.find(c => c.id === p.category_id) || {}).name || ""; const k = pkgOf($("mPkg").value); if (k) { kname = k.nominal; kid = k.id; } else kname = ($("mOwnPkg") || {}).value?.trim(); }
     else { pname = $("mCName").value.trim(); kname = $("mCPkg").value.trim(); cat = "Lainnya"; }
     if (!pname || !kname) return err("Nama produk dan paket wajib diisi.");
-    if (price == null || price < 0) return err("Isi harga yang benar.");
-    const nm = $("mName").value.trim(), note = $("mNote").value.trim();
-    if (SECRET.test(nm + " " + note)) return err("Teks mengandung kata password/OTP.");
-    const fd = {}; if (ftype === "roblox") fd.username = ($("mF1").value || "").trim(); if (ftype === "mlbb") { fd.user_id = ($("mF1").value || "").trim(); fd.server_id = ($("mF2").value || "").trim(); }
+    if (price == null || price < 0) return err("Isi harga jual yang benar.");
+    if (qty == null || qty < 1 || qty > 999) return err("Jumlah harus 1 sampai 999.");
+    if (total == null || total < 0) return err("Isi total pembayaran yang benar.");
+    const costRaw = $("mCost").value.trim(), cost = costRaw === "" ? null : num(costRaw);
+    if (costRaw !== "" && (cost == null || cost < 0)) return err("Modal harus berupa angka (atau kosongkan).");
+    const nm = $("mName").value.trim(), note = $("mNote").value.trim(), delayWhy = ($("mDelay").value || "").trim();
+    if (SECRET.test(nm + " " + note + " " + delayWhy)) return err("Teks mengandung kata password/OTP.");
+    const wk = $("mWork").value, paid = $("mPay").value === "lunas";
+    if (wk === "delay" && !delayWhy) return err("Isi alasan delay.");
     const wa = $("mWa").value.trim();
-    $("mGo").disabled = true;
-    const row = await guard(async () => q(sb.from("orders").insert({
-      order_code: "", token: "", source: "whatsapp_manual", status: $("mSt").value, product_id: pid, package_id: kid, product_name: pname, category_name: cat,
-      package_name: kname, form_type: ftype, unit_price: price, cost: $("mCost").value.trim() === "" ? null : num($("mCost").value),
+    if (wa && !/^\d{9,16}$/.test(waNorm(wa))) return err("Nomor WhatsApp belum valid.");
+    const dateIso = mig ? fromLocalInput($("mDate").value) : null, estIso = mig ? fromLocalInput($("mEst").value) : null;
+    if (dateIso === undefined || estIso === undefined) return err("Format tanggal/jam belum benar.");
+    if (dateIso && new Date(dateIso) > Date.now() + 36e5) return err("Tanggal pesanan tidak boleh di masa depan.");
+    if (dateIso && estIso && new Date(estIso) < new Date(dateIso)) return err("Estimasi selesai tidak boleh sebelum tanggal pesanan.");
+    const status = wk === "menunggu" ? (paid ? "pembayaran_terverifikasi" : "dikonfirmasi") : (wk === "diproses" || wk === "delay") ? "diproses" : wk === "selesai" ? "selesai" : "dibatalkan";
+    const fd = {}; if (ftype === "roblox") fd.username = ($("mF1").value || "").trim(); if (ftype === "mlbb") { fd.user_id = ($("mF1").value || "").trim(); fd.server_id = ($("mF2").value || "").trim(); }
+    const base = price * qty;
+    const rowIn = {
+      order_code: "", token: "", source: "whatsapp_manual", status, product_id: pid, package_id: kid, product_name: pname, category_name: cat,
+      package_name: kname, form_type: ftype, unit_price: price, qty, discount: Math.max(base - total, 0), admin_fee: Math.max(total - base, 0), cost,
       customer_name: nm, whatsapp: wa ? waNorm(wa) : "", form_data: fd, admin_note: note
-    }).select().single()));
+    };
+    if (mig) {
+      Object.assign(rowIn, { is_delayed: wk === "delay", delay_reason: wk === "delay" ? delayWhy : null, estimated_at: estIso, expires_on: $("mExp").value || null });
+      if (dateIso && $("mDate").value !== nowIn) rowIn.created_at = dateIso;
+      if (wk === "diproses" || wk === "delay") rowIn.started_at = dateIso || new Date().toISOString();
+    }
+    $("mGo").disabled = true;
+    const row = await guard(async () => q(sb.from("orders").insert(rowIn).select().single()));
     if (!row) { $("mGo").disabled = false; return; }
-    api.close(); await guard(refreshAll); render(); toast("Pesanan tercatat ✓"); openOrder(row.id);
+    let warn = "";
+    if (paid && mig && wk !== "dibatalkan") {
+      try { await q(sb.rpc("admin_set_paid", { p_order_id: String(row.id), p_paid: true, p_amount: total, p_method: "WhatsApp / Manual", p_note: "" })); }
+      catch (e) { warn = "Pesanan tersimpan, tetapi status Lunas belum tercatat: " + e.message; }
+    }
+    if (!warn && row.total != null && row.total !== total) warn = `Pesanan tersimpan, tetapi total di database (${rp(row.total)}) berbeda dari yang kamu isi (${rp(total)}). Periksa di detail pesanan.`;
+    api.close(); await guard(refreshAll); render();
+    if (warn) toast(warn, true); else toast("Pesanan tercatat ✓");
+    openOrder(row.id);
   });
 }
 

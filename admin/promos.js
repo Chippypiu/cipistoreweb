@@ -1,32 +1,32 @@
 /* Cipi Dashboard — menu Promo & Update (tabel "promos", database/05_v7_promos.sql).
    Website membaca daftar ini langsung, jadi perubahan tampil tanpa unggah ulang.
-   Tanggal mulai/berakhir diisi dalam WIB (Asia/Jakarta) dan disimpan sebagai waktu absolut (timestamptz). */
+   Tanggal mulai/berakhir diisi dalam WITA (Asia/Makassar) dan disimpan sebagai waktu absolut (timestamptz). */
 
 const PROMO_KINDS = { diskon: "Promo", produk_baru: "Produk Baru", pengumuman: "Info" };
 // Aturan tautan SAMA dengan CHECK di database (05): https://…, #bagian, /, /halaman, atau nama.html — tanpa spasi/backslash/“//”.
 const PROMO_LINK_RE = /^(https:\/\/[^\s\\]+|#[A-Za-z0-9_-]+|\/|\/[^\/\s\\][^\s\\]*|[A-Za-z0-9._-]+\.html([?#][^\s\\]*)?)$/;
 const promoKindLabel = k => PROMO_KINDS[k] || k;
 
-/* ---------- tanggal (WIB) ---------- */
-const WIB = "Asia/Jakarta";
-// ISO/timestamptz -> nilai <input type="datetime-local"> dalam WIB ("2026-12-15T14:30")
+/* ---------- tanggal (WITA) ---------- */
+const WIB = "Asia/Makassar";   // WITA
+// ISO/timestamptz -> nilai <input type="datetime-local"> dalam WITA ("2026-12-15T14:30")
 function promoToInput(iso) {
   if (!iso) return "";
   const d = new Date(iso); if (isNaN(d)) return "";
   return d.toLocaleString("sv-SE", { timeZone: WIB, hour12: false }).replace(" ", "T").slice(0, 16);
 }
-// nilai input (dianggap WIB) -> ISO UTC. Kosong = null. Tidak bergantung zona waktu perangkat admin.
+// nilai input (dianggap WITA) -> ISO UTC. Kosong = null. Tidak bergantung zona waktu perangkat admin.
 function promoFromInput(v) {
   v = String(v || "").trim(); if (!v) return null;
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return undefined;     // undefined = format salah
-  const d = new Date(v + ":00+07:00"); return isNaN(d) ? undefined : d.toISOString();
+  const d = new Date(v + ":00+08:00"); return isNaN(d) ? undefined : d.toISOString();
 }
 // Status tampil di website pada saat `now` (sama dengan aturan RLS: aktif DAN mulai <= sekarang < berakhir)
 function promoState(p, now = Date.now()) {
   if (!p.active) return { tone: "gray", text: "Disembunyikan", live: false };
-  if (p.starts_at && new Date(p.starts_at) > now) return { tone: "info", text: "Terjadwal · mulai " + fmtDateTime(p.starts_at) + " WIB", live: false };
-  if (p.ends_at && new Date(p.ends_at) <= now) return { tone: "bad", text: "Berakhir " + fmtDateTime(p.ends_at) + " WIB", live: false };
-  return { tone: "ok", text: p.ends_at ? "Tampil · sampai " + fmtDateTime(p.ends_at) + " WIB" : "Tampil", live: true };
+  if (p.starts_at && new Date(p.starts_at) > now) return { tone: "info", text: "Terjadwal · mulai " + fmtDateTime(p.starts_at) + " WITA", live: false };
+  if (p.ends_at && new Date(p.ends_at) <= now) return { tone: "bad", text: "Berakhir " + fmtDateTime(p.ends_at) + " WITA", live: false };
+  return { tone: "ok", text: p.ends_at ? "Tampil · sampai " + fmtDateTime(p.ends_at) + " WITA" : "Tampil", live: true };
 }
 const promoErrText = e => {
   const m = String((e && e.message) || e || "");
@@ -46,7 +46,7 @@ A.pages.promos = {
       return;
     }
     el.innerHTML = `<div class="pagehead"><h2>Promo</h2><button class="btn pink sm" id="pAdd">+ Promo</button></div>
-      <div class="hint">Promo tampil di bagian “Promo &amp; Update” dan di slide banner ke-2 (promo paling atas). Atur urutan dengan panah. Tanggal diisi dalam <b>WIB</b>. Promo yang disembunyikan, belum mulai, atau sudah berakhir tidak terlihat pelanggan, tetapi tetap tersimpan di sini.</div>
+      <div class="hint">Promo tampil di bagian “Promo &amp; Update” dan di slide banner ke-2 (promo paling atas). Atur urutan dengan panah. Tanggal diisi dalam <b>WITA</b>. Promo yang disembunyikan, belum mulai, atau sudah berakhir tidak terlihat pelanggan, tetapi tetap tersimpan di sini.</div>
       <div id="pList"></div>`;
     const draw = () => {
       const list = S.promos, now = Date.now();
@@ -89,8 +89,8 @@ function openPromo(p, done) {
       <label class="field"><span>Teks tombol tautan</span><input id="pLinkLabel" value="${esc(p.link_label)}" maxlength="30" placeholder="Lihat"></label>
     </div>
     <div class="g2">
-      <label class="field"><span>Mulai tampil (WIB, kosong = langsung)</span><input id="pStart" type="datetime-local" value="${promoToInput(p.starts_at)}"></label>
-      <label class="field"><span>Berakhir (WIB, kosong = tanpa batas)</span><input id="pEnd" type="datetime-local" value="${promoToInput(p.ends_at)}"></label>
+      <label class="field"><span>Mulai tampil (WITA, kosong = langsung)</span><input id="pStart" type="datetime-local" value="${promoToInput(p.starts_at)}"></label>
+      <label class="field"><span>Berakhir (WITA, kosong = tanpa batas)</span><input id="pEnd" type="datetime-local" value="${promoToInput(p.ends_at)}"></label>
     </div>
     <label class="chk"><input type="checkbox" id="pOn" ${p.active ? "checked" : ""}> Tampilkan di website</label>
     <div class="hint">Promo hanya informasi. Diskon sebenarnya tetap kamu pasang manual di invoice. Jangan menulis password/OTP.</div>

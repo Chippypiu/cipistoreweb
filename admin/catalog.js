@@ -25,12 +25,12 @@ A.pages.products = {
 };
 function openProduct(p) {
   const isNew = !p;
-  p = p || { name: "", category_id: (S.categories[0] || {}).id, description: "", icon: "🛍️", image: "", labels: [], featured: false, estimasi: "", ketentuan: "", form_type: "app", active: true, sort: S.products.length + 1 };
+  p = p || { name: "", category_id: (S.categories.find(c => c.active !== false) || S.categories[0] || {}).id, description: "", icon: "🛍️", image: "", labels: [], featured: false, estimasi: "", ketentuan: "", form_type: "app", active: true, sort: S.products.length + 1 };
   let rows = (isNew ? [] : S.packages.filter(k => k.product_id === p.id)).map(k => ({ ...k, cost: S.costs[k.id] ?? "" }));
   const removed = [];
   const api = openModal(isNew ? "Produk baru" : "Ubah produk", `
     <label class="field"><span>Nama produk *</span><input id="fName" value="${esc(p.name)}" maxlength="60"></label>
-    <div class="g2"><label class="field"><span>Kategori</span><select id="fCat">${S.categories.map(c => `<option value="${c.id}" ${c.id === p.category_id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
+    <div class="g2"><label class="field"><span>Kategori</span><select id="fCat">${S.categories.filter(c => c.active !== false || c.id === p.category_id).map(c => `<option value="${c.id}" ${c.id === p.category_id ? "selected" : ""}>${esc(c.name)}${c.active === false ? " (nonaktif)" : ""}</option>`).join("")}</select></label>
     <label class="field"><span>Form pesanan</span><select id="fType"><option value="roblox">Roblox (username)</option><option value="mlbb">Mobile Legends (User ID + Server ID)</option><option value="app">Aplikasi (catatan opsional)</option></select></label></div>
     <label class="field"><span>Deskripsi</span><textarea id="fDesc" maxlength="300">${esc(p.description)}</textarea></label>
     <label class="field"><span>Emoji ikon (dipakai jika belum ada foto)</span><input id="fIcon" value="${esc(p.icon)}" maxlength="4"></label>

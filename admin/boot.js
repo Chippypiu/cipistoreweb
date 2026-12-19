@@ -10,7 +10,10 @@ async function start() {
   clearInterval(pollTimer);
   pollTimer = setInterval(async () => {
     if (document.hidden) return;
+    const seenN = new Set(S.notifs.map(n => n.id));
     try { await refreshAll(); } catch (e) { return; }
+    const freshN = visibleNotifs().filter(n => !seenN.has(n.id) && !n.read_at);
+    if (freshN.length && seenN.size + freshN.length > 0) toast(`🔔 ${freshN.length} notifikasi baru`);
     const pendingIds = S.orders.filter(o => o.status === "menunggu_konfirmasi").map(o => o.id);
     const newOrders = lastPendingIds ? pendingIds.filter(id => !lastPendingIds.has(id)) : [];
     if (newOrders.length) toast(`🔔 Ada ${newOrders.length} pesanan baru masuk!`);
