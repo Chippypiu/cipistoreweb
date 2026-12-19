@@ -11,10 +11,10 @@
 
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
-  const TZ = "Asia/Jakarta";
+  const TZ = "Asia/Makassar";   // WITA
   const fmtDate = d => d ? new Date(d).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: TZ }) : "-";
   const fmtDateTime = d => d ? new Date(d).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ }).replace(".", ":") : "-";
-  const dayKey = d => new Date(d).toLocaleDateString("sv-SE", { timeZone: TZ });       // YYYY-MM-DD (WIB)
+  const dayKey = d => new Date(d).toLocaleDateString("sv-SE", { timeZone: TZ });       // YYYY-MM-DD (WITA)
 
   const STATUS = {
     menunggu_konfirmasi: { label: "Menunggu Konfirmasi", tone: "wait" },

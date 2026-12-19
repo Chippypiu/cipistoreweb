@@ -190,6 +190,7 @@ async function submitOrder(d) {
   if (d.hp) { showDone({ order_code: "CIPI-000000-XXXX", token: "" }, d, true); return; } // bot (honeypot terisi)
 
   // Buka tab kosong saat masih berada dalam klik pengguna agar tidak diblokir browser.
+  if (!navigator.onLine) { $("err").textContent = "Kamu sedang offline, jadi pesanan belum tersimpan. Hubungkan internet lalu tekan tombol lagi."; return; }
   const waTab = window.open("about:blank", "_blank");
   if (waTab) waTab.opener = null;
 
@@ -220,6 +221,8 @@ async function submitOrder(d) {
     return;
   }
 
+  // pesanan sudah tersimpan: minta server mengirim notifikasi Telegram sekarang (gagal pun tidak memengaruhi pesanan)
+  try { if (location.protocol === "https:") fetch("/.netlify/functions/notify-flush", { method: "POST", keepalive: true }).catch(() => {}); } catch (e) {}
   const details = orderLines(d, data.order_code).concat("Mohon konfirmasi pesanan dan total pembayarannya. Saya belum melakukan pembayaran.");
   const waUrl = waNumber() ? waLink(waNumber(), details.join("\n")) : "";
   const waOpened = Boolean(waTab && waUrl);
@@ -307,7 +310,10 @@ async function loadData(first) {
     if (first) { applySettings({}); renderCats(); renderCatalog("Katalog belum bisa dimuat. Coba muat ulang halaman ya."); renderTesti([]); }
     return;
   }
-  cats = c.data; products = buildProducts(p.data, k.data);
+  const allCats = c.data;
+  cats = allCats.filter(x => x.active !== false);                                  // kategori nonaktif disembunyikan dari pelanggan
+  const hidden = new Set(allCats.filter(x => x.active === false).map(x => x.id));
+  products = buildProducts(p.data.filter(x => !hidden.has(x.category_id)), k.data);
   applySettings(s.error ? {} : Object.fromEntries(s.data.map(x => [x.key, x.value])));
   if (first || !$("modalBack").classList.contains("show")) { renderAll(); }
   renderTesti(t.error ? [] : t.data);
