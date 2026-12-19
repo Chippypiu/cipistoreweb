@@ -1,0 +1,6 @@
+# CipiStore — konfigurasi Netlify. Situs statis di folder ini; fungsi server ada di netlify/functions.
+[build]
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"

@@ -7,7 +7,7 @@
 <meta name="description" content="CipiStore — A Little Place for Big Dreams. Roblox, Mobile Legends, dan aplikasi premium, dipesan lewat WhatsApp.">
 <title>CipiStore — A Little Place for Big Dreams</title>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -236,6 +236,14 @@
 <script src="assets/js/nav.js"></script>
 <script src="assets/js/store.js"></script>
 <script>
+  // Banner offline: pelanggan tahu bahwa pesanan TIDAK bisa tersimpan tanpa internet
+  (function () {
+    var b = document.createElement("div"); b.className = "netbar"; b.setAttribute("role", "status");
+    b.textContent = "Kamu sedang offline. Katalog yang sudah dibuka tetap terlihat, tetapi pesanan baru belum bisa disimpan sampai internet kembali.";
+    document.body.appendChild(b);
+    function f() { b.classList.toggle("show", !navigator.onLine); }
+    window.addEventListener("online", f); window.addEventListener("offline", f); f();
+  })();
   // PWA: daftarkan service worker (hanya di https atau localhost)
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {

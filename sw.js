@@ -4,9 +4,9 @@
    - Gambar/ikon/font: "cache dulu" (cepat, hemat kuota).
    - TIDAK pernah menyimpan: data Supabase/API, WhatsApp, permintaan selain GET, halaman invoice/lacak/admin (berisi data pesanan).
    Setiap kali mengubah daftar file di bawah, naikkan nomor VERSI. */
-const VERSI = "cipistore-v1";
+const VERSI = "cipistore-v2";
 const SHELL = [
-  "./", "index.html", "config.js", "manifest.json", "icon.png",
+  "./", "index.html", "config.js", "manifest.json", "icon.png", "assets/icon-maskable-512.png",
   "assets/css/store.css", "assets/js/common.js", "assets/js/nav.js", "assets/js/store.js",
   "assets/icon-192.png", "assets/cipistore-logo.png", "assets/cipistore-mascot.webp", "assets/pattern-cipi.webp"
 ];
